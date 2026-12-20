@@ -12,16 +12,6 @@ export const SCHOOL_INFO = {
   vicePrincipal: "هند الغانمي",
 };
 
-export function extractDriveId(url: string): string {
-  const folderMatch = url.match(/\/folders\/([a-zA-Z0-9_-]+)/);
-  if (folderMatch) return folderMatch[1];
-  const fileMatch = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
-  if (fileMatch) return fileMatch[1];
-  const idParamMatch = url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-  if (idParamMatch) return idParamMatch[1];
-  return url;
-}
-
 export const PORTAL_DOMAINS: DomainItem[] = [
   {
     "id": "school-management",

@@ -29,8 +29,8 @@ export default function AboutPage() {
 
         <p className="mb-8 text-sm leading-loose text-slate-600">
           {SCHOOL_INFO.description}. تتيح هذه اللوحة استعراض الشواهد الرقمية
-          مباشرة داخل نافذة عرض مدمجة دون مغادرة المنصة، مع إمكانية متابعة نسب
-          اكتمال المؤشرات والبحث السريع والفلترة حسب المجال والمعيار.
+          مباشرة داخل نافذة عرض مدمجة دون مغادرة المنصة، مع إمكانية التنقل بـ
+          «التالي» و«السابق» بين شواهد المؤشر الواحد، ومتابعة نسب اكتمال المؤشرات.
         </p>
 
         <div className="mb-8 grid grid-cols-1 gap-4 rounded-3xl border border-petrol-100 bg-petrol-50/50 p-6 text-sm sm:grid-cols-2">

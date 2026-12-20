@@ -41,6 +41,10 @@ export default function EvidencePortal() {
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
   const [reviewedIds, setReviewedIds] = useState<string[]>([]);
 
+  // Cache for automatically fetched folder files
+  const [filesCache, setFilesCache] = useState<Record<string, EvidenceItem[]>>({});
+  const [loadingFolder, setLoadingFolder] = useState(false);
+
   useEffect(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -62,6 +66,58 @@ export default function EvidencePortal() {
       }
       return next;
     });
+  };
+
+  const openIndicatorViewer = async (ind: IndicatorItem) => {
+    setSelectedIndicator(ind);
+    setViewerIndex(0);
+
+    if (ind.evidences.length > 0) {
+      setFilesCache((prev) => ({ ...prev, [ind.folderId]: ind.evidences }));
+      return;
+    }
+
+    if (filesCache[ind.folderId] && filesCache[ind.folderId].length > 0) {
+      return;
+    }
+
+    setLoadingFolder(true);
+    try {
+      const res = await fetch(`/api/folder?folderId=${encodeURIComponent(ind.folderId)}`);
+      const data = await res.json();
+      if (Array.isArray(data.files) && data.files.length > 0) {
+        setFilesCache((prev) => ({ ...prev, [ind.folderId]: data.files }));
+      } else {
+        // Fallback to embedded folder view if Drive didn't return items
+        setFilesCache((prev) => ({
+          ...prev,
+          [ind.folderId]: [
+            {
+              id: ind.folderId,
+              title: `شواهد مؤشر (${ind.code})`,
+              type: "folder",
+              url: ind.folderUrl,
+              driveId: ind.folderId,
+            },
+          ],
+        }));
+      }
+    } catch {
+      setFilesCache((prev) => ({
+        ...prev,
+        [ind.folderId]: [
+          {
+            id: ind.folderId,
+            title: `شواهد مؤشر (${ind.code})`,
+            type: "folder",
+            url: ind.folderUrl,
+            driveId: ind.folderId,
+          },
+        ],
+      }));
+    } finally {
+      setLoadingFolder(false);
+    }
   };
 
   const activeDomain = useMemo(
@@ -113,26 +169,12 @@ export default function EvidencePortal() {
     });
   }, [activeDomain, searchQuery, selectedStandard]);
 
-  const getIndicatorItems = (ind: IndicatorItem): EvidenceItem[] => {
-    if (ind.evidences.length > 0) return ind.evidences;
-    return [
-      {
-        id: ind.folderId,
-        title: `شواهد مؤشر (${ind.code})`,
-        type: "folder",
-        url: ind.folderUrl,
-        driveId: ind.folderId,
-      },
-    ];
-  };
-
   const activeItems = selectedIndicator
-    ? getIndicatorItems(selectedIndicator)
+    ? filesCache[selectedIndicator.folderId] || []
     : [];
 
   return (
     <div className="min-h-screen bg-[#f3f7fa] text-slate-800" dir="rtl">
-      {/* الهيدر الاحترافي */}
       <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/85 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3.5">
@@ -164,8 +206,7 @@ export default function EvidencePortal() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl px-4 py-7 sm:px-6 sm:py-8 space-y-6">
-        {/* الواجهة الرئيسية (لوحة قيادة) — أعلى الصفحة: مديرة المدرسة ووكيلة المرحلة فقط */}
+      <main className="mx-auto max-w-7xl space-y-6 px-4 py-7 sm:px-6 sm:py-8">
         <section className="relative overflow-hidden rounded-[2rem] bg-gradient-to-l from-[#163344] via-[#255F80] to-[#355D7B] p-6 text-white shadow-xl shadow-petrol-900/15 sm:p-8">
           <div className="pointer-events-none absolute -left-20 -top-20 h-64 w-64 rounded-full bg-[#84AEC9]/20 blur-3xl" />
           <div className="pointer-events-none absolute -bottom-24 right-1/4 h-64 w-64 rounded-full bg-[#BDCDDD]/15 blur-3xl" />
@@ -184,7 +225,6 @@ export default function EvidencePortal() {
                 {SCHOOL_INFO.description}
               </p>
 
-              {/* مديرة المدرسة ووكيلة المرحلة فقط في أعلى الموقع */}
               <div className="flex flex-wrap gap-2.5 pt-2">
                 <div className="rounded-2xl border border-white/20 bg-white/10 px-4 py-2 text-xs backdrop-blur sm:text-sm">
                   <span className="text-sky-100/80">مديرة المدرسة: </span>
@@ -201,7 +241,6 @@ export default function EvidencePortal() {
               </div>
             </div>
 
-            {/* قراءة سريعة للوحة التحكم مع شريط اكتمال المؤشرات */}
             <div className="w-full max-w-sm rounded-3xl border border-white/20 bg-white/10 p-5 backdrop-blur-md">
               <div className="mb-3 flex items-center justify-between text-sm">
                 <span className="font-semibold text-sky-100">مؤشر اكتمال المراجعة</span>
@@ -235,7 +274,6 @@ export default function EvidencePortal() {
           </div>
         </section>
 
-        {/* شريط قراءة لوحة التحكم للمجالات الأربعة مع شريط تقدم لكل مجال */}
         <section className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
           {PORTAL_DOMAINS.map((domain) => {
             const active = domain.id === selectedDomainId;
@@ -297,7 +335,6 @@ export default function EvidencePortal() {
           })}
         </section>
 
-        {/* شريط المسار والبحث والفلترة */}
         <section className="rounded-3xl border border-slate-200/70 bg-white p-4 shadow-sm sm:p-5">
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-slate-500 sm:text-sm">
@@ -355,10 +392,10 @@ export default function EvidencePortal() {
           )}
         </section>
 
-        {/* شبكة بطاقات المؤشرات */}
         <section className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           {filteredIndicators.map((ind) => {
             const isReviewed = reviewedIds.includes(ind.id);
+            const cachedCount = filesCache[ind.folderId]?.length;
             return (
               <article
                 key={ind.id}
@@ -407,14 +444,15 @@ export default function EvidencePortal() {
                 <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
                   <span className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
                     <FolderOpen className="h-3.5 w-3.5 text-petrol-500" />
-                    {isReviewed ? "تمت المراجعة" : "مجلد الشواهد"}
+                    {cachedCount
+                      ? `${cachedCount} شاهد`
+                      : isReviewed
+                      ? "تمت المراجعة"
+                      : "مجلد الشواهد"}
                   </span>
                   <button
                     type="button"
-                    onClick={() => {
-                      setSelectedIndicator(ind);
-                      setViewerIndex(0);
-                    }}
+                    onClick={() => openIndicatorViewer(ind)}
                     className="flex items-center gap-1.5 rounded-2xl bg-petrol-50 px-4 py-2 text-xs font-bold text-petrol-700 transition group-hover:bg-petrol-700 group-hover:text-white sm:text-sm"
                   >
                     <Eye className="h-4 w-4" />
@@ -433,7 +471,6 @@ export default function EvidencePortal() {
         )}
       </main>
 
-      {/* أسفل الموقع: اسم الإعداد والتنظيم */}
       <footer className="mt-12 border-t border-slate-200/80 bg-white py-7 text-center">
         <div className="mx-auto max-w-7xl px-4">
           <p className="text-sm font-bold text-petrol-900">
@@ -446,10 +483,11 @@ export default function EvidencePortal() {
         </div>
       </footer>
 
-      {selectedIndicator && viewerIndex !== null && activeItems.length > 0 && (
+      {selectedIndicator && viewerIndex !== null && (
         <EvidenceViewerModal
           indicator={selectedIndicator}
           items={activeItems}
+          loading={loadingFolder}
           currentIndex={viewerIndex}
           isReviewed={reviewedIds.includes(selectedIndicator.id)}
           onToggleReviewed={toggleReviewed}
