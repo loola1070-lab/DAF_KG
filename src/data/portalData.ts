@@ -3,12 +3,12 @@ import { DomainItem } from "@/types/portal";
 export const SCHOOL_INFO = {
   name: "مدارس دار الفرسان الأهلية",
   portalTitle: "بوابة الشواهد الرقمية",
-  description: "بوابة توثيق وعرض شواهد التقويم المدرسي – مرحلة رياض الأطفال",
+  description: "لوحة تحكم تفاعلية لتوثيق ومتابعة شواهد التقويم المدرسي – مرحلة رياض الأطفال",
   stage: "رياض الأطفال",
   academicYear: "1448 هـ / 2026–2027 م",
   logoUrl: "https://files.catbox.moe/qtisa7.png",
   preparedBy: "ليلى الغامدي / بشاير باسودان",
-  supervisedBy: "أ. ملاك سعد المطيري",
+  principal: "أ. ملاك سعد المطيري",
   vicePrincipal: "هند الغانمي",
 };
 

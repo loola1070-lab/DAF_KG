@@ -1,13 +1,15 @@
 "use client";
 
 import React, { useEffect, useCallback } from "react";
-import { X, ChevronRight, ChevronLeft, FileText, FolderOpen } from "lucide-react";
+import { X, ChevronRight, ChevronLeft, FileText, FolderOpen, CheckCircle2 } from "lucide-react";
 import { EvidenceItem, IndicatorItem } from "@/types/portal";
 
 interface EvidenceViewerModalProps {
   indicator: IndicatorItem;
   items: EvidenceItem[];
   currentIndex: number;
+  isReviewed: boolean;
+  onToggleReviewed: (indicatorId: string) => void;
   onClose: () => void;
   onChangeIndex: (newIndex: number) => void;
 }
@@ -16,6 +18,8 @@ export default function EvidenceViewerModal({
   indicator,
   items,
   currentIndex,
+  isReviewed,
+  onToggleReviewed,
   onClose,
   onChangeIndex,
 }: EvidenceViewerModalProps) {
@@ -55,7 +59,7 @@ export default function EvidenceViewerModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-petrol-900/60 p-2 sm:p-5 backdrop-blur-md"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-petrol-900/65 p-2 sm:p-5 backdrop-blur-md"
       role="dialog"
       aria-modal="true"
       dir="rtl"
@@ -63,7 +67,7 @@ export default function EvidenceViewerModal({
       <div className="flex h-[90vh] w-full max-w-6xl flex-col overflow-hidden rounded-3xl border border-white/60 bg-white shadow-2xl">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 bg-gradient-to-l from-petrol-50 to-white px-5 py-4">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-petrol-600 to-petrol-800 text-white shadow-sm">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-petrol-600 to-petrol-900 text-white shadow-sm">
               {isFolder ? <FolderOpen className="h-5 w-5" /> : <FileText className="h-5 w-5" />}
             </div>
             <div className="min-w-0">
@@ -74,7 +78,20 @@ export default function EvidenceViewerModal({
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => onToggleReviewed(indicator.id)}
+              className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
+                isReviewed
+                  ? "bg-petrol-700 text-white shadow-sm"
+                  : "border border-petrol-200 bg-white text-petrol-700 hover:bg-petrol-50"
+              }`}
+            >
+              <CheckCircle2 className="h-3.5 w-3.5" />
+              <span>{isReviewed ? "تمت مراجعة المؤشر" : "تحديد كمكتمل"}</span>
+            </button>
+
             {total > 1 && (
               <span className="rounded-full border border-petrol-200 bg-petrol-50 px-3.5 py-1 text-xs font-bold text-petrol-700">
                 الشاهد {currentIndex + 1} من {total}
@@ -135,7 +152,7 @@ export default function EvidenceViewerModal({
             type="button"
             onClick={goNext}
             disabled={isLast}
-            className="flex items-center gap-2 rounded-2xl bg-gradient-to-l from-petrol-700 to-petrol-600 px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:from-petrol-800 hover:to-petrol-700 disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex items-center gap-2 rounded-2xl bg-gradient-to-l from-petrol-700 to-petrol-500 px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:from-petrol-800 hover:to-petrol-600 disabled:cursor-not-allowed disabled:opacity-40"
           >
             <span>التالي</span>
             <ChevronLeft className="h-4 w-4" />

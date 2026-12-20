@@ -10,7 +10,7 @@ const ibmArabic = IBM_Plex_Sans_Arabic({
 
 export const metadata: Metadata = {
   title: "بوابة الشواهد الرقمية | مدارس دار الفرسان الأهلية - رياض الأطفال",
-  description: "بوابة توثيق وعرض شواهد التقويم المدرسي – مرحلة رياض الأطفال",
+  description: "لوحة تحكم تفاعلية لتوثيق ومتابعة شواهد التقويم المدرسي – مرحلة رياض الأطفال",
 };
 
 export default function RootLayout({
@@ -20,7 +20,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="ar" dir="rtl" className={ibmArabic.variable}>
-      <body className="font-sans antialiased bg-[#f4f8fb]">{children}</body>
+      <body className="font-sans antialiased bg-[#f3f7fa]">{children}</body>
     </html>
   );
 }
