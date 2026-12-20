@@ -20,7 +20,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="ar" dir="rtl" className={ibmArabic.variable}>
-      <body className="font-sans antialiased bg-slate-50">{children}</body>
+      <body className="font-sans antialiased bg-[#f4f8fb]">{children}</body>
     </html>
   );
 }

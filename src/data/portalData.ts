@@ -4,16 +4,14 @@ export const SCHOOL_INFO = {
   name: "مدارس دار الفرسان الأهلية",
   portalTitle: "بوابة الشواهد الرقمية",
   description: "بوابة توثيق وعرض شواهد التقويم المدرسي – مرحلة رياض الأطفال",
-  stage: "رياض أطفال",
+  stage: "رياض الأطفال",
+  academicYear: "1448 هـ / 2026–2027 م",
   logoUrl: "https://files.catbox.moe/qtisa7.png",
-  preparedBy: "ليلى الغامدي",
+  preparedBy: "ليلى الغامدي / بشاير باسودان",
   supervisedBy: "أ. ملاك سعد المطيري",
   vicePrincipal: "هند الغانمي",
 };
 
-/**
- * دالة مساعدة لاستخراج معرّف Google Drive تلقائياً من أي رابط ملف أو مجلد
- */
 export function extractDriveId(url: string): string {
   const folderMatch = url.match(/\/folders\/([a-zA-Z0-9_-]+)/);
   if (folderMatch) return folderMatch[1];
