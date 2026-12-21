@@ -28,8 +28,6 @@ const DOMAIN_ICONS: Record<string, React.ReactNode> = {
   "school-environment": <ShieldCheck className="h-4 w-4" />,
 };
 
-const STORAGE_KEY = "daf_kg_reviewed_indicators_v1";
-
 export default function EvidencePortal() {
   const [selectedDomainId, setSelectedDomainId] = useState<string>(
     PORTAL_DOMAINS[0]?.id ?? ""
@@ -45,25 +43,37 @@ export default function EvidencePortal() {
   const [filesCache, setFilesCache] = useState<Record<string, EvidenceItem[]>>({});
   const [loadingFolder, setLoadingFolder] = useState(false);
 
+  // تحميل المؤشرات المكتملة من قاعدة البيانات السحابية
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) setReviewedIds(JSON.parse(saved));
-    } catch {
-      // ignore storage errors
-    }
+    const loadCompleted = async () => {
+      try {
+        const res = await fetch("/api/completed", { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data.completed)) {
+            setReviewedIds(data.completed);
+          }
+        }
+      } catch {
+        // ignore fetch errors
+      }
+    };
+    loadCompleted();
   }, []);
 
+  // حفظ حالة المؤشر (مكتمل / غير مكتمل) في قاعدة البيانات السحابية
   const toggleReviewed = (indicatorId: string) => {
     setReviewedIds((prev) => {
       const next = prev.includes(indicatorId)
         ? prev.filter((id) => id !== indicatorId)
         : [...prev, indicatorId];
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-      } catch {
-        // ignore storage errors
-      }
+      fetch("/api/completed", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ completed: next }),
+      }).catch(() => {
+        // ignore save errors
+      });
       return next;
     });
   };
